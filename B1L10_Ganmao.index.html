@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>生病看醫生：感冒大作戰（填空闖關遊戲）</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC, Mulish (Tiếng Việt) & Press Start 2P (Pixel) -->
+    <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@500;700;800;900&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        /* Bảng màu Neon Pixel RPG:
+           #F72585 (Hồng Neon)
+           #7209B7 (Tím Magenta)
+           #3A0CA3 (Tím Đậm)
+           #4361EE (Xanh Dương Điện)
+           #4CC9F0 (Xanh Lơ Sáng)
+        */
+        :root {
+            --neon-pink: #F72585;
+            --neon-magenta: #7209B7;
+            --neon-deep: #3A0CA3;
+            --neon-blue: #4361EE;
+            --neon-cyan: #4CC9F0;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', 'Mulish', sans-serif;
+            background: linear-gradient(180deg, #3A0CA3 0%, #7209B7 45%, #4361EE 80%, #4CC9F0 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #1E1B4B;
+        }
+
+        .font-pixel {
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .font-vi {
+            font-family: 'Mulish', sans-serif;
+        }
+
+        /* Hiệu ứng chấm Pixel nền */
+        .pixel-bg-dots {
+            background-image:
+                radial-gradient(rgba(76, 201, 240, 0.22) 2px, transparent 2px),
+                linear-gradient(180deg, #3A0CA3 0%, #7209B7 42%, #4361EE 78%, #3A0CA3 100%);
+            background-size: 16px 16px, 100% 100%;
+        }
+
+        /* Khung RPG viền đen Pixel */
+        .pixel-card {
+            background: #F8FAFC;
+            border: 4px solid #1E1B4B;
+            box-shadow: 0 8px 0 #1E1B4B, 0 12px 24px rgba(0, 0, 0, 0.35);
+            border-radius: 16px;
+        }
+
+        /* Nút bấm 3D Pixel */
+        .btn-pixel {
+            border: 3px solid #1E1B4B;
+            border-radius: 12px;
+            box-shadow: 0 5px 0 #1E1B4B;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .btn-pixel:hover {
+            filter: brightness(1.06);
+        }
+
+        .btn-pixel:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #1E1B4B;
+        }
+
+        .btn-pink { background: #F72585; color: #FFFFFF; }
+        .btn-magenta { background: #7209B7; color: #FFFFFF; }
+        .btn-deep { background: #3A0CA3; color: #FFFFFF; }
+        .btn-blue { background: #4361EE; color: #FFFFFF; }
+        .btn-cyan { background: #4CC9F0; color: #1E1B4B; }
+        .btn-emerald { background: #10B981; color: #FFFFFF; }
+        .btn-amber { background: #FACC15; color: #1E1B4B; }
+
+        /* 4 màu riêng cho 4 ô đáp án */
+        .opt-a { background: #4361EE; color: #FFFFFF; }
+        .opt-b { background: #F72585; color: #FFFFFF; }
+        .opt-c { background: #FACC15; color: #1E1B4B; }
+        .opt-d { background: #7209B7; color: #FFFFFF; }
+
+        .opt-correct {
+            background: #10B981 !important;
+            color: #FFFFFF !important;
+            transform: scale(1.02);
+            box-shadow: 0 0 0 4px #FACC15, 0 6px 0 #1E1B4B !important;
+        }
+
+        .opt-dim {
+            opacity: 0.35;
+            filter: grayscale(40%);
+        }
+
+        /* Định dạng in A4 */
+        @media print {
+            body {
+                background: #FFFFFF !important;
+                color: #000000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #ref-modal {
+                position: static !important;
+                display: block !important;
+                background: none !important;
+                padding: 0 !important;
+            }
+            #ref-modal-box {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+            }
+        }
+
+        /* Nhắc xoay ngang màn hình trên điện thoại */
+        @media (max-width: 640px) and (orientation: portrait) {
+            #rotate-hint {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body class="pixel-bg-dots flex flex-col justify-between min-h-screen">
+
+    <!-- Canvas pháo hoa toàn màn hình -->
+    <canvas id="fireworks-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+    <!-- Nhắc xoay ngang màn hình -->
+    <div id="rotate-hint" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-40 bg-[#FACC15] text-[#1E1B4B] border-[3px] border-[#1E1B4B] rounded-xl px-4 py-2 text-xs font-black shadow-lg items-center gap-2 no-print">
+        <span>📱 建議橫放手機遊玩 / Nên xoay ngang điện thoại</span>
+    </div>
+
+    <!-- Thanh tiêu đề trên cùng -->
+    <header class="w-full bg-[#3A0CA3]/95 border-b-4 border-[#1E1B4B] px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 z-30 no-print">
+        <div class="flex items-center gap-2 sm:gap-3">
+            <span class="text-2xl sm:text-3xl">🏥</span>
+            <div>
+                <h1 class="text-sm sm:text-lg font-black text-white leading-tight tracking-wide">
+                    生病看醫生：感冒大作戰
+                </h1>
+                <p class="font-vi text-[10px] sm:text-xs text-[#4CC9F0] font-bold">
+                    TBCL 1–2 • Điền từ vào chỗ trống
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <button id="bgm-toggle-btn" onclick="toggleBGM()" class="btn-pixel btn-magenta px-2.5 py-1.5 text-xs sm:text-sm font-black">
+                🔇 音樂關
+            </button>
+            <button id="sound-toggle-btn" onclick="toggleSound()" class="btn-pixel btn-blue px-2.5 py-1.5 text-xs sm:text-sm font-black">
+                🔊 音效
+            </button>
+            <button onclick="openRefModal()" class="btn-pixel btn-cyan px-2.5 py-1.5 text-xs sm:text-sm font-black">
+                📖 課文與生詞
+            </button>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-4 flex flex-col justify-center no-print">
+
+        <!-- 1. MÀN HÌNH THIẾT LẬP -->
+        <section id="setup-screen" class="pixel-card overflow-hidden">
+            <div class="bg-[#7209B7] border-b-4 border-[#1E1B4B] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-2xl font-black text-[#FACC15]">
+                        ⚔️ 冒險隊伍設定與規則
+                    </h2>
+                    <p class="font-vi text-xs sm:text-sm text-white/90 font-bold">
+                        Thiết lập chế độ chơi &amp; hướng dẫn cách chơi
+                    </p>
+                </div>
+                <span class="bg-[#F72585] text-white border-[3px] border-[#1E1B4B] rounded-lg px-3 py-1 text-xs sm:text-sm font-black">
+                    共 15 題
+                </span>
+            </div>
+
+            <div class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <!-- Cột trái: Chế độ & Tên -->
+                <div class="space-y-4">
+                    <div class="bg-white border-[3px] border-[#1E1B4B] rounded-xl p-3 sm:p-4">
+                        <p class="font-black text-sm sm:text-base mb-2.5 text-[#3A0CA3]">
+                            1. 選擇遊戲模式：<span class="font-vi text-[#F72585]">Chọn hình thức chơi</span>
+                        </p>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button id="mode-solo-btn" onclick="setGameMode('solo')" class="btn-pixel btn-emerald p-3 text-center">
+                                <div class="text-base sm:text-lg font-black">🧑 單人練習</div>
+                                <div class="font-vi text-[11px] font-bold opacity-90">Chơi 1 người</div>
+                            </button>
+                            <button id="mode-team-btn" onclick="setGameMode('team')" class="btn-pixel bg-slate-200 text-[#1E1B4B] p-3 text-center">
+                                <div class="text-base sm:text-lg font-black">⚔️ 多人競賽</div>
+                                <div class="font-vi text-[11px] font-bold opacity-90">Chơi theo đội</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tên 1 người -->
+                    <div id="solo-setup-box" class="bg-white border-[3px] border-[#1E1B4B] rounded-xl p-3 sm:p-4">
+                        <label class="block font-black text-sm mb-1.5 text-[#3A0CA3]">
+                            2. 學生姓名：<span class="font-vi text-[#F72585]">Tên người chơi</span>
+                        </label>
+                        <input id="solo-player-name" type="text" value="小華" class="w-full border-[3px] border-[#1E1B4B] rounded-lg px-3 py-2 font-bold text-base focus:outline-none focus:ring-2 focus:ring-[#4CC9F0]">
+                    </div>
+
+                    <!-- Số đội -->
+                    <div id="team-setup-box" class="hidden bg-white border-[3px] border-[#1E1B4B] rounded-xl p-3 sm:p-4 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="font-black text-sm text-[#3A0CA3]">
+                                2. 組數：<span class="font-vi text-[#F72585]">Số đội (2–8)</span>
+                            </label>
+                            <input id="team-count-input" type="number" min="2" max="8" value="2" onchange="renderTeamNameInputs()" class="w-20 border-[3px] border-[#1E1B4B] rounded-lg px-2 py-1 font-black text-center">
+                        </div>
+                        <div id="team-names-container" class="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Thời gian & Bắt đầu -->
+                <div class="space-y-4 flex flex-col justify-between">
+                    <div class="bg-white border-[3px] border-[#1E1B4B] rounded-xl p-3 sm:p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="font-black text-sm text-[#3A0CA3]">
+                                3. 每題秒數：<span class="font-vi text-[#F72585]">Thời gian mỗi câu</span>
+                            </label>
+                            <select id="timer-select" class="border-[3px] border-[#1E1B4B] rounded-lg px-3 py-1.5 font-black text-sm bg-[#F8FAFC]">
+                                <option value="20">20 秒 (giây)</option>
+                                <option value="30" selected>30 秒 (giây)</option>
+                                <option value="45">45 秒 (giây)</option>
+                                <option value="60">60 秒 (giây)</option>
+                            </select>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-700 bg-[#4CC9F0]/20 border-2 border-[#4361EE] rounded-lg p-3 leading-relaxed">
+                            💡 <b>操作提示：</b>點擊答案後會顯示正確答案、漢語拼音、越南語解釋與鼓勵話語。老師可隨時暫停／重設計時器，或手動加減分。
+                            <p class="font-vi text-[#3A0CA3] mt-1">
+                                Bấm chọn đáp án để xem giải thích song ngữ Trung - Việt, Pinyin và hiệu ứng pháo hoa!
+                            </p>
+                        </div>
+                    </div>
+
+                    <button onclick="startGame()" class="btn-pixel btn-pink w-full py-4 text-xl sm:text-2xl font-black tracking-wider">
+                        🚀 START 開始闖關
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. MÀN HÌNH CHƠI GAME -->
+        <section id="game-screen" class="hidden flex-col gap-3">
+            <!-- Thanh trạng thái & đồng hồ -->
+            <div class="pixel-card bg-[#3A0CA3] text-white px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <span id="question-progress" class="bg-[#F72585] border-2 border-[#1E1B4B] rounded-lg px-3 py-1 text-xs sm:text-sm font-black">
+                        第 1 / 15 題
+                    </span>
+                    <span id="question-category" class="bg-[#4CC9F0] text-[#1E1B4B] border-2 border-[#1E1B4B] rounded-lg px-2.5 py-1 text-xs font-black">
+                        生詞
+                    </span>
+                    <span id="active-team-badge" class="hidden sm:inline-block bg-[#FACC15] text-[#1E1B4B] border-2 border-[#1E1B4B] rounded-lg px-2.5 py-1 text-xs font-black">
+                        目前作答：小華
+                    </span>
+                </div>
+
+                <!-- Điều khiển đếm ngược -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <div id="timer-display" class="bg-[#1E1B4B] text-[#FACC15] border-2 border-[#4CC9F0] rounded-lg px-3 py-1 font-pixel text-sm sm:text-base min-w-[68px] text-center">
+                        30
+                    </div>
+                    <button id="pause-timer-btn" onclick="togglePauseTimer()" class="btn-pixel btn-amber px-2.5 py-1 text-xs font-black">
+                        ⏸ 暫停
+                    </button>
+                    <button onclick="resetTimer()" class="btn-pixel btn-cyan px-2.5 py-1 text-xs font-black">
+                        ↻ 重設
+                    </button>
+                    <button onclick="endGame()" class="btn-pixel btn-pink px-2.5 py-1 text-xs font-black">
+                        🏁 結算
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khung câu hỏi + 4 đáp án -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+                <!-- Cột câu hỏi -->
+                <div class="lg:col-span-6 pixel-card p-4 sm:p-5 flex flex-col justify-between gap-3">
+                    <div>
+                        <p id="question-chinese" class="text-2xl sm:text-3xl font-black text-[#1E1B4B] leading-snug tracking-wide">
+                            題目載入中...
+                        </p>
+                        <p id="question-pinyin" class="text-sm sm:text-base font-bold text-[#4361EE] mt-2 leading-relaxed">
+                            pinyin
+                        </p>
+                        <div class="mt-3 bg-[#7209B7]/10 border-2 border-[#7209B7]/40 rounded-xl px-3 py-2">
+                            <p id="question-vietnamese" class="font-vi text-sm sm:text-base font-extrabold text-[#3A0CA3]">
+                                Nghĩa tiếng Việt...
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Nút hiện đáp án nhanh cho giáo viên -->
+                    <div id="reveal-btn-wrap" class="pt-1">
+                        <button onclick="revealAnswerOnly()" class="btn-pixel btn-amber px-3.5 py-2 text-xs sm:text-sm font-black">
+                            👁 直接顯示正確答案 / Hiện đáp án
+                        </button>
+                    </div>
+
+                    <!-- Khung giải thích sau khi trả lời -->
+                    <div id="feedback-area" class="hidden bg-[#1E1B4B] text-white border-[3px] border-[#4CC9F0] rounded-xl p-3 sm:p-4 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span id="feedback-status" class="font-black text-sm sm:text-base"></span>
+                            <span id="feedback-answer" class="bg-[#FACC15] text-[#1E1B4B] rounded-md px-2.5 py-0.5 text-sm font-black"></span>
+                        </div>
+                        <p id="feedback-cheer" class="hidden font-vi text-xs sm:text-sm font-black text-[#F72585] bg-white/10 rounded-lg px-2.5 py-1.5"></p>
+                        <p id="feedback-explain-zh" class="text-xs sm:text-sm font-bold text-white/95 leading-relaxed"></p>
+                        <p id="feedback-explain-vi" class="font-vi text-xs sm:text-sm font-bold text-[#4CC9F0] leading-relaxed"></p>
+                        <div class="pt-1 text-right">
+                            <button onclick="nextQuestion()" class="btn-pixel btn-pink px-4 py-2 text-sm sm:text-base font-black">
+                                下一題 / Câu tiếp →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột 4 ô đáp án -->
+                <div id="options-grid" class="lg:col-span-6 grid grid-cols-2 gap-3">
+                    <!-- Tạo bằng JS -->
+                </div>
+            </div>
+
+            <!-- Thanh bảng điểm phía dưới -->
+            <div class="pixel-card bg-[#3A0CA3] p-2.5 sm:p-3">
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <span class="text-xs font-black text-[#FACC15]">
+                        🏆 積分榜（點擊隊伍切換作答，可手動加減分）
+                    </span>
+                </div>
+                <div id="scoreboard-container" class="flex flex-wrap gap-2">
+                    <!-- Tạo bằng JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. MÀN HÌNH KẾT THÚC & BẢNG XẾP HẠNG + TỰ ĐÁNH GIÁ -->
+        <section id="result-screen" class="hidden pixel-card overflow-hidden">
+            <div class="bg-[#7209B7] border-b-4 border-[#1E1B4B] px-4 sm:px-6 py-4 text-center">
+                <h2 class="text-2xl sm:text-3xl font-black text-[#FACC15]">
+                    🎉 闖關完成！排行榜 / Bảng xếp hạng
+                </h2>
+                <p class="font-vi text-xs sm:text-sm text-white font-bold mt-1">
+                    Chúc mừng bạn đã hoàn thành bài luyện tập!
+                </p>
+            </div>
+
+            <div class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Danh sách xếp hạng -->
+                <div>
+                    <h3 class="font-black text-base text-[#3A0CA3] mb-3">🏆 最終成績 / Kết quả</h3>
+                    <div id="leaderboard-list" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Mục tự đánh giá (自我評量欄) -->
+                <div class="bg-white border-[3px] border-[#1E1B4B] rounded-xl p-4">
+                    <h3 class="font-black text-base text-[#F72585] mb-1">
+                        ✅ 自我評量 / Tự đánh giá
+                    </h3>
+                    <p class="font-vi text-xs text-slate-600 font-bold mb-3">
+                        Đánh dấu những mục bạn đã hiểu rõ:
+                    </p>
+                    <div class="space-y-2 text-xs sm:text-sm font-bold text-[#1E1B4B]">
+                        <label class="flex items-start gap-2 cursor-pointer">
+                            <input type="checkbox" class="mt-1 w-4 h-4 accent-[#F72585]">
+                            <span>我會用生病相關生詞（感冒、發燒、請假、看醫生、多喝水）。<br><span class="font-vi text-[#4361EE] text-xs">Tôi biết dùng từ vựng về bị bệnh.</span></span>
+                        </label>
+                        <label class="flex items-start gap-2 cursor-pointer">
+                            <input type="checkbox" class="mt-1 w-4 h-4 accent-[#F72585]">
+                            <span>我會用「跟」請假和說話。<br><span class="font-vi text-[#4361EE] text-xs">Tôi biết dùng「跟」để xin nghỉ và nói chuyện.</span></span>
+                        </label>
+                        <label class="flex items-start gap-2 cursor-pointer">
+                            <input type="checkbox" class="mt-1 w-4 h-4 accent-[#F72585]">
+                            <span>我會用「多／少 + V」給別人建議。<br><span class="font-vi text-[#4361EE] text-xs">Tôi biết dùng「多／少 + V」để khuyên bảo.</span></span>
+                        </label>
+                        <label class="flex items-start gap-2 cursor-pointer">
+                            <input type="checkbox" class="mt-1 w-4 h-4 accent-[#F72585]">
+                            <span>我會用「如果／要是……就……」造句。<br><span class="font-vi text-[#4361EE] text-xs">Tôi biết đặt câu với「如果／要是……就……」.</span></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-4 sm:px-6 pb-5 flex flex-wrap items-center justify-center gap-3">
+                <button onclick="restartGame()" class="btn-pixel btn-pink px-6 py-3 text-base sm:text-lg font-black">
+                    🔄 再玩一次 / Chơi lại
+                </button>
+                <button onclick="openRefModal()" class="btn-pixel btn-cyan px-6 py-3 text-base sm:text-lg font-black">
+                    🖨️ 複習與列印 A4
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Chân trang bản quyền -->
+    <footer class="w-full bg-[#1E1B4B] border-t-4 border-[#F72585] py-2 px-4 text-center no-print">
+        <p class="font-pixel text-[9px] sm:text-[10px] text-[#4CC9F0] tracking-wider">
+            GAME BY XINYULAOSHI • AI ASSISTED
+        </p>
+    </footer>
+
+    <!-- Modal tài liệu bài học & in A4 -->
+    <div id="ref-modal" class="hidden fixed inset-0 z-50 bg-black/70 p-3 sm:p-6 flex items-center justify-center">
+        <div id="ref-modal-box" class="pixel-card w-full max-w-4xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#1E1B4B] pb-3">
+                <div>
+                    <h2 class="text-lg sm:text-2xl font-black text-[#3A0CA3]">📖 課文、語法與核心生詞（A4 列印版）</h2>
+                    <p class="font-vi text-xs text-[#F72585] font-bold">Bài đọc, ngữ pháp và 10 từ vựng trọng tâm</p>
+                </div>
+                <div class="flex gap-2 no-print">
+                    <button onclick="window.print()" class="btn-pixel btn-emerald px-3 py-1.5 text-xs sm:text-sm font-black">
+                        🖨️ 列印 A4 / In
+                    </button>
+                    <button onclick="closeRefModal()" class="btn-pixel btn-pink px-3 py-1.5 text-xs sm:text-sm font-black">
+                        ✖ 關閉
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-[#F8FAFC] border-2 border-[#4361EE] rounded-xl p-3 sm:p-4">
+                <h3 class="font-black text-[#4361EE] mb-1.5">課文 / Bài đọc：</h3>
+                <p class="text-sm sm:text-base font-bold leading-relaxed text-[#1E1B4B]">
+                    我的同學感冒了。最近感冒的人很多，我的同學國安也感冒了，今天開始發燒了。他打電話跟我說他不能來上課，請我幫他請假。我很擔心他，請他去看醫生，也告訴他要聽醫生的，不要忘記多喝水，多休息。他說他會去看醫生，請我們不要擔心。如果他好了，就會來學校上課。今天我要帶一些水果去看他，也會跟他說今天的功課。我們都希望他明天能回學校上課。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="border-2 border-[#7209B7] rounded-xl p-3 bg-white">
+                    <h3 class="font-black text-[#7209B7] mb-2">五大語法點 / 5 Ngữ pháp：</h3>
+                    <ul class="text-xs sm:text-sm font-bold space-y-1.5 text-[#1E1B4B]">
+                        <li>1. <b>跟</b>：我明天不能來上課，今天要先<b>跟</b>老師請假。</li>
+                        <li>2. <b>的</b>：媽媽買<b>的</b>蘋果非常好吃。</li>
+                        <li>3. <b>多／少 + V</b>：你應該<b>多</b>運動，<b>少</b>喝一點酒。</li>
+                        <li>4. <b>會</b>：好，我<b>會</b>帶水果來。</li>
+                        <li>5. <b>如果／要是…就…</b>：<b>要是</b>他不去，我們<b>就</b>不要去了。</li>
+                    </ul>
+                </div>
+
+                <div class="border-2 border-[#F72585] rounded-xl p-3 bg-white">
+                    <h3 class="font-black text-[#F72585] mb-2">核心生詞（10 個）/ Từ vựng：</h3>
+                    <div class="grid grid-cols-2 gap-1.5 text-xs sm:text-sm font-bold text-[#1E1B4B]">
+                        <div>感冒 gǎnmào (cảm cúm)</div>
+                        <div>發燒 fāshāo (sốt)</div>
+                        <div>請假 qǐngjià (xin nghỉ)</div>
+                        <div>醫生 yīshēng (bác sĩ)</div>
+                        <div>口罩 kǒuzhào (khẩu trang)</div>
+                        <div>擔心 dānxīn (lo lắng)</div>
+                        <div>藥 yào (thuốc)</div>
+                        <div>健康 jiànkāng (sức khỏe)</div>
+                        <div>記得 jìde (nhớ)</div>
+                        <div>忘記 wàngjì (quên)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOÀN BỘ MÃ JAVASCRIPT NẰM GỌN TRONG THẺ SCRIPT -->
+    <script>
+        /* =========================================================
+         * 1. NGÂN HÀNG CÂU HỎI (15 CÂU - TBCL 1-2)
+         * ========================================================= */
+        const QUESTIONS = [
+            {
+                category: '生詞 / Từ vựng',
+                chinese: '最近天氣很冷，國安（　　）了，今天一直咳嗽。',
+                pinyin: 'Zuìjìn tiānqì hěn lěng, Guó\'ān (    ) le, jīntiān yìzhí késou.',
+                vietnamese: 'Gần đây thời tiết rất lạnh, Quốc An bị (   ) rồi, hôm nay cứ ho mãi.',
+                options: [
+                    { zh: '感冒', py: 'gǎnmào' },
+                    { zh: '健康', py: 'jiànkāng' },
+                    { zh: '乾淨', py: 'gānjìng' },
+                    { zh: '高興', py: 'gāoxìng' }
+                ],
+                answer: 0,
+                explainZh: '「感冒」是生病、咳嗽、流鼻水的意思。',
+                explainVi: '「感冒 (gǎnmào)」có nghĩa là bị cảm cúm.'
+            },
+            {
+                category: '生詞 / Từ vựng',
+                chinese: '國安今天開始（　　）了，身體非常熱，不能來上課。',
+                pinyin: 'Guó\'ān jīntiān kāishǐ (    ) le, shēntǐ fēicháng rè, bù néng lái shàngkè.',
+                vietnamese: 'Hôm nay Quốc An bắt đầu bị (   ), người rất nóng, không thể đi học.',
+                options: [
+                    { zh: '請假', py: 'qǐngjià' },
+                    { zh: '發燒', py: 'fāshāo' },
+                    { zh: '洗手', py: 'xǐshǒu' },
+                    { zh: '睡覺', py: 'shuìjiào' }
+                ],
+                answer: 1,
+                explainZh: '身體非常熱就是「發燒」。',
+                explainVi: 'Người rất nóng là biểu hiện của「發燒 (fāshāo)」(bị sốt).'
+            },
+            {
+                category: '生詞 / Từ vựng',
+                chinese: '他打電話跟我說，今天不能來學校，請我幫他（　　）。',
+                pinyin: 'Tā dǎ diànhuà gēn wǒ shuō, jīntiān bù néng lái xuéxiào, qǐng wǒ bāng tā (    ).',
+                vietnamese: 'Cậu ấy gọi điện bảo hôm nay không đến trường được, nhờ tôi (   ) giúp.',
+                options: [
+                    { zh: '看病', py: 'kànbìng' },
+                    { zh: '吃藥', py: 'chīyào' },
+                    { zh: '請假', py: 'qǐngjià' },
+                    { zh: '忘記', py: 'wàngjì' }
+                ],
+                answer: 2,
+                explainZh: '不能來上課，要先向老師「請假」。',
+                explainVi: 'Không thể đến lớp thì cần「請假 (qǐngjià)」(xin nghỉ phép).'
+            },
+            {
+                category: '生詞 / Từ vựng',
+                chinese: '你生病了，應該去醫院看（　　），也要吃藥。',
+                pinyin: 'Nǐ shēngbìng le, yīnggāi qù yīyuàn kàn (    ), yě yào chī yào.',
+                vietnamese: 'Bạn bị ốm rồi, nên đến bệnh viện khám (   ) và uống thuốc.',
+                options: [
+                    { zh: '老師', py: 'lǎoshī' },
+                    { zh: '同學', py: 'tóngxué' },
+                    { zh: '眼鏡', py: 'yǎnjìng' },
+                    { zh: '醫生', py: 'yīshēng' }
+                ],
+                answer: 3,
+                explainZh: '生病要去醫院看「醫生」。',
+                explainVi: 'Bị ốm cần đi bệnh viện khám「醫生 (yīshēng)」(bác sĩ).'
+            },
+            {
+                category: '生詞 / Từ vựng',
+                chinese: '感冒的人出去的時候，要記得（　　）口罩。',
+                pinyin: 'Gǎnmào de rén chūqù de shíhou, yào jìde (    ) kǒuzhào.',
+                vietnamese: 'Người bị cảm khi ra ngoài phải nhớ (   ) khẩu trang.',
+                options: [
+                    { zh: '戴', py: 'dài' },
+                    { zh: '洗', py: 'xǐ' },
+                    { zh: '帶', py: 'dài' },
+                    { zh: '接', py: 'jiē' }
+                ],
+                answer: 0,
+                explainZh: '口罩和眼鏡要用動詞「戴」。',
+                explainVi: 'Đeo khẩu trang hoặc đeo kính dùng động từ「戴 (dài)」.'
+            },
+            {
+                category: '生詞 / Từ vựng',
+                chinese: '吃東西以前，我們要先把（　　）洗乾淨。',
+                pinyin: 'Chī dōngxi yǐqián, wǒmen yào xiān bǎ (    ) xǐ gānjìng.',
+                vietnamese: 'Trước khi ăn uống, chúng ta phải rửa sạch (   ) trước.',
+                options: [
+                    { zh: '頭髮', py: 'tóufa' },
+                    { zh: '手', py: 'shǒu' },
+                    { zh: '眼鏡', py: 'yǎnjìng' },
+                    { zh: '鼻子', py: 'bízi' }
+                ],
+                answer: 1,
+                explainZh: '吃東西前要把「手」洗乾淨，才不容易生病。',
+                explainVi: 'Trước khi ăn cần rửa sạch「手 (shǒu)」(tay).'
+            },
+            {
+                category: '生詞 / Từ vựng',
+                chinese: '國安生病沒來上課，大家都很（　　）他。',
+                pinyin: 'Guó\'ān shēngbìng méi lái shàngkè, dàjiā dōu hěn (    ) tā.',
+                vietnamese: 'Quốc An bị ốm không đi học, mọi người đều rất (   ) cậu ấy.',
+                options: [
+                    { zh: '忘記', py: 'wàngjì' },
+                    { zh: '乾淨', py: 'gānjìng' },
+                    { zh: '擔心', py: 'dānxīn' },
+                    { zh: '舒服', py: 'shūfu' }
+                ],
+                answer: 2,
+                explainZh: '朋友生病了，我們會「擔心」他。',
+                explainVi: 'Bạn bị ốm nên mọi người rất「擔心 (dānxīn)」(lo lắng).'
+            },
+            {
+                category: '生詞 / Từ vựng',
+                chinese: '不要（　　）每天早上和晚上都要吃藥。',
+                pinyin: 'Búyào (    ) měitiān zǎoshang hé wǎnshang dōu yào chī yào.',
+                vietnamese: 'Đừng (   ) uống thuốc mỗi sáng và tối nhé.',
+                options: [
+                    { zh: '記得', py: 'jìde' },
+                    { zh: '告訴', py: 'gàosu' },
+                    { zh: '注意', py: 'zhùyì' },
+                    { zh: '忘記', py: 'wàngjì' }
+                ],
+                answer: 3,
+                explainZh: '「不要忘記」意思是提醒對方要記得做這件事。',
+                explainVi: '「不要忘記 (búyào wàngjì)」có nghĩa là đừng quên.'
+            },
+            {
+                category: '生詞 / Từ vựng',
+                chinese: '今天我要（　　）一些蘋果和香蕉去看他。',
+                pinyin: 'Jīntiān wǒ yào (    ) yìxiē píngguǒ hé xiāngjiāo qù kàn tā.',
+                vietnamese: 'Hôm nay tôi muốn (   ) một ít táo và chuối đi thăm cậu ấy.',
+                options: [
+                    { zh: '帶', py: 'dài' },
+                    { zh: '戴', py: 'dài' },
+                    { zh: '寫', py: 'xiě' },
+                    { zh: '問', py: 'wèn' }
+                ],
+                answer: 0,
+                explainZh: '拿東西在身上去別的地方，用「帶」。',
+                explainVi: 'Mang theo đồ vật (táo, chuối) dùng động từ「帶 (dài)」.'
+            },
+            {
+                category: '生詞 / Từ vựng',
+                chinese: '我覺得肚子很（　　），可能吃壞東西了。',
+                pinyin: 'Wǒ juéde dùzi hěn (    ), kěnéng chī huài dōngxi le.',
+                vietnamese: 'Tôi thấy bụng rất (   ), có lẽ ăn nhầm đồ hỏng rồi.',
+                options: [
+                    { zh: '好喝', py: 'hǎohē' },
+                    { zh: '痛', py: 'tòng' },
+                    { zh: '乾淨', py: 'gānjìng' },
+                    { zh: '健康', py: 'jiànkāng' }
+                ],
+                answer: 1,
+                explainZh: '身體不舒服時，會說頭「痛」、肚子「痛」。',
+                explainVi: 'Đau bụng dùng「肚子痛 (dùzi tòng)」.'
+            },
+            {
+                category: '語法 / Ngữ pháp',
+                chinese: '我明天不能來上課，今天要先（　　）老師請假。',
+                pinyin: 'Wǒ míngtiān bù néng lái shàngkè, jīntiān yào xiān (    ) lǎoshī qǐngjià.',
+                vietnamese: 'Ngày mai tôi không đến lớp được, hôm nay phải xin phép (   ) giáo viên trước.',
+                options: [
+                    { zh: '在', py: 'zài' },
+                    { zh: '把', py: 'bǎ' },
+                    { zh: '跟', py: 'gēn' },
+                    { zh: '的', py: 'de' }
+                ],
+                answer: 2,
+                explainZh: '語法「跟 + 人 + 請假／說話」，表示動作的對象。',
+                explainVi: 'Cấu trúc「跟 + người + V」: xin nghỉ phép với ai.'
+            },
+            {
+                category: '語法 / Ngữ pháp',
+                chinese: '媽媽買（　　）蘋果非常好吃。',
+                pinyin: 'Māma mǎi (    ) píngguǒ fēicháng hǎochī.',
+                vietnamese: 'Quả táo (   ) mẹ mua rất ngon.',
+                options: [
+                    { zh: '了', py: 'le' },
+                    { zh: '就', py: 'jiù' },
+                    { zh: '跟', py: 'gēn' },
+                    { zh: '的', py: 'de' }
+                ],
+                answer: 3,
+                explainZh: '語法「的」用來連接前面的子句，修飾後面的名詞「蘋果」。',
+                explainVi: 'Trợ từ「的 (de)」dùng để nối mệnh đề định ngữ bổ nghĩa cho danh từ.'
+            },
+            {
+                category: '語法 / Ngữ pháp',
+                chinese: '你感冒了，應該（　　）喝水，多休息。',
+                pinyin: 'Nǐ gǎnmào le, yīnggāi (    ) hē shuǐ, duō xiūxi.',
+                vietnamese: 'Bạn bị cảm rồi, nên uống nước (   ) và nghỉ ngơi nhiều.',
+                options: [
+                    { zh: '多', py: 'duō' },
+                    { zh: '少', py: 'shǎo' },
+                    { zh: '很', py: 'hěn' },
+                    { zh: '不', py: 'bù' }
+                ],
+                answer: 0,
+                explainZh: '語法「多 + 動詞」用來給別人好建議。',
+                explainVi: 'Cấu trúc「多 + V」dùng để khuyên ai làm gì nhiều hơn.'
+            },
+            {
+                category: '語法 / Ngữ pháp',
+                chinese: '別擔心，我明天（　　）帶功課去看你。',
+                pinyin: 'Bié dānxīn, wǒ míngtiān (    ) dài gōngkè qù kàn nǐ.',
+                vietnamese: 'Đừng lo, ngày mai tôi (   ) mang bài tập đến thăm bạn.',
+                options: [
+                    { zh: '在', py: 'zài' },
+                    { zh: '會', py: 'huì' },
+                    { zh: '跟', py: 'gēn' },
+                    { zh: '多', py: 'duō' }
+                ],
+                answer: 1,
+                explainZh: '語法「會」在這裡表示對未來的承諾或預測。',
+                explainVi: '「會 (huì)」ở đây dùng để diễn tả lời hứa hoặc dự đoán trong tương lai.'
+            },
+            {
+                category: '語法 / Ngữ pháp',
+                chinese: '（　　）他明天好了，就會來學校上課。',
+                pinyin: '(    ) tā míngtiān hǎo le, jiù huì lái xuéxiào shàngkè.',
+                vietnamese: '(   ) ngày mai cậu ấy khỏi bệnh, cậu ấy sẽ đến trường học.',
+                options: [
+                    { zh: '因為', py: 'yīnwèi' },
+                    { zh: '所以', py: 'suǒyǐ' },
+                    { zh: '如果', py: 'rúguǒ' },
+                    { zh: '可是', py: 'kěshì' }
+                ],
+                answer: 2,
+                explainZh: '語法「如果／要是…就…」表示假設的條件。',
+                explainVi: 'Cấu trúc「如果 / 要是…就…」có nghĩa là: Nếu… thì…'
+            }
+        ];
+
+        const CHEER_CORRECT = [
+            '🎉 太棒了！繼續加油！ / Tuyệt vời! Tiếp tục phát huy nhé!',
+            '⭐ 你好聰明！完全正確！ / Bạn thông minh quá! Chính xác rồi!',
+            '🔥 實力太強了！ / Quá đỉnh luôn!'
+        ];
+        const CHEER_WRONG = [
+            '💪 沒關係，再試一次！ / Không sao đâu, cố gắng câu sau nhé!',
+            '✨ 看完解釋就學會囉！ / Xem giải thích là hiểu ngay thôi!'
+        ];
+
+        /* =========================================================
+         * 2. TRẠNG THÁI TRÒ CHƠI
+         * ========================================================= */
+        let gameMode = 'solo';
+        let teams = [];
+        let activeTeamIndex = 0;
+        let currentQuestionIndex = 0;
+        let answered = false;
+        let timerInterval = null;
+        let timeLeft = 30;
+        let timerPaused = false;
+
+        /* =========================================================
+         * 3. ÂM THANH & NHẠC NỀN 8-BIT (WEB AUDIO API)
+         * ========================================================= */
+        let audioCtx = null;
+        let soundEnabled = true;
+        let bgmEnabled = false;
+        let bgmTimer = null;
+        let bgmStep = 0;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, duration = 0.12, type = 'sine', volume = 0.08) {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playCorrectSound() {
+            playTone(523.25, 0.12, 'triangle', 0.12);
+            setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.12), 100);
+            setTimeout(() => playTone(783.99, 0.22, 'triangle', 0.14), 200);
+        }
+
+        function playWrongSound() {
+            playTone(220, 0.18, 'sawtooth', 0.09);
+            setTimeout(() => playTone(165, 0.25, 'sawtooth', 0.09), 140);
+        }
+
+        function playTickSound() {
+            playTone(880, 0.05, 'square', 0.04);
+        }
+
+        function playFireworkPopSound() {
+            if (!soundEnabled) return;
+            playTone(620 + Math.random() * 260, 0.12, 'sine', 0.05);
+        }
+
+        function playVictoryFanfare() {
+            if (!soundEnabled) return;
+            const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+            const times = [0, 120, 240, 380, 520, 640];
+            notes.forEach((n, i) => setTimeout(() => playTone(n, i === 5 ? 0.45 : 0.14, 'triangle', 0.14), times[i]));
+        }
+
+        const BGM_MELODY = [
+            523.25, 0, 659.25, 0, 783.99, 659.25, 587.33, 0,
+            659.25, 0, 523.25, 0, 440.00, 523.25, 587.33, 0,
+            523.25, 0, 659.25, 0, 783.99, 880.00, 783.99, 0,
+            659.25, 587.33, 523.25, 0, 392.00, 0, 523.25, 0
+        ];
+
+        function playBgmNote(freq, duration = 0.16, volume = 0.032) {
+            if (!bgmEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function toggleBGM() {
+            bgmEnabled = !bgmEnabled;
+            const btn = document.getElementById('bgm-toggle-btn');
+            if (bgmEnabled) {
+                ensureAudio();
+                btn.textContent = '🎵 音樂開';
+                btn.className = 'btn-pixel btn-emerald px-2.5 py-1.5 text-xs sm:text-sm font-black';
+                if (!bgmTimer) {
+                    bgmTimer = setInterval(() => {
+                        if (!bgmEnabled) return;
+                        const freq = BGM_MELODY[bgmStep % BGM_MELODY.length];
+                        if (freq > 0) playBgmNote(freq, 0.16, 0.032);
+                        bgmStep++;
+                    }, 260);
+                }
+            } else {
+                btn.textContent = '🔇 音樂關';
+                btn.className = 'btn-pixel btn-magenta px-2.5 py-1.5 text-xs sm:text-sm font-black';
+                if (bgmTimer) {
+                    clearInterval(bgmTimer);
+                    bgmTimer = null;
+                }
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            btn.textContent = soundEnabled ? '🔊 音效' : '🔇 靜音';
+            btn.className = soundEnabled
+                ? 'btn-pixel btn-blue px-2.5 py-1.5 text-xs sm:text-sm font-black'
+                : 'btn-pixel btn-pink px-2.5 py-1.5 text-xs sm:text-sm font-black';
+        }
+
+        /* =========================================================
+         * 4. HIỆU ỨNG PHÁO HOA (FIREWORKS)
+         * ========================================================= */
+        const fwCanvas = document.getElementById('fireworks-canvas');
+        const fwCtx = fwCanvas ? fwCanvas.getContext('2d') : null;
+        let fwParticles = [];
+        let fwAnimId = null;
+        let fwTimeouts = [];
+        const FW_COLORS = ['#F72585', '#7209B7', '#4361EE', '#4CC9F0', '#FACC15', '#4ADE80'];
+
+        function resizeFireworksCanvas() {
+            if (!fwCanvas) return;
+            fwCanvas.width = window.innerWidth;
+            fwCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeFireworksCanvas);
+        resizeFireworksCanvas();
+
+        function clearFireworks() {
+            fwTimeouts.forEach(t => clearTimeout(t));
+            fwTimeouts = [];
+            fwParticles = [];
+            if (fwAnimId) {
+                cancelAnimationFrame(fwAnimId);
+                fwAnimId = null;
+            }
+            if (fwCtx && fwCanvas) {
+                fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+            }
+        }
+
+        function spawnFireworkBurst(x, y, count = 28) {
+            playFireworkPopSound();
+            const color = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+                const speed = 2.2 + Math.random() * 4.5;
+                fwParticles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1,
+                    decay: 0.014 + Math.random() * 0.014,
+                    size: 3 + Math.random() * 3,
+                    color: Math.random() > 0.3 ? color : '#FFFFFF'
+                });
+            }
+            if (!fwAnimId) animateFireworks();
+        }
+
+        function launchFireworkShow(bursts = 4) {
+            clearFireworks();
+            for (let i = 0; i < bursts; i++) {
+                const t = setTimeout(() => {
+                    const x = window.innerWidth * (0.18 + Math.random() * 0.64);
+                    const y = window.innerHeight * (0.15 + Math.random() * 0.35);
+                    spawnFireworkBurst(x, y, bursts > 4 ? 36 : 24);
+                }, i * 320);
+                fwTimeouts.push(t);
+            }
+        }
+
+        function animateFireworks() {
+            if (!fwCtx || !fwCanvas) return;
+            fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+            fwParticles = fwParticles.filter(p => p.life > 0);
+            fwParticles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.06;
+                p.life -= p.decay;
+                fwCtx.globalAlpha = Math.max(0, p.life);
+                fwCtx.fillStyle = p.color;
+                fwCtx.fillRect(p.x, p.y, p.size, p.size);
+            });
+            fwCtx.globalAlpha = 1;
+            if (fwParticles.length > 0) {
+                fwAnimId = requestAnimationFrame(animateFireworks);
+            } else {
+                fwAnimId = null;
+            }
+        }
+
+        /* =========================================================
+         * 5. THIẾT LẬP CHẾ ĐỘ & ĐỘI CHƠI
+         * ========================================================= */
+        function setGameMode(mode) {
+            gameMode = mode;
+            const soloBtn = document.getElementById('mode-solo-btn');
+            const teamBtn = document.getElementById('mode-team-btn');
+            const soloBox = document.getElementById('solo-setup-box');
+            const teamBox = document.getElementById('team-setup-box');
+
+            if (mode === 'solo') {
+                soloBtn.className = 'btn-pixel btn-emerald p-3 text-center';
+                teamBtn.className = 'btn-pixel bg-slate-200 text-[#1E1B4B] p-3 text-center';
+                soloBox.classList.remove('hidden');
+                teamBox.classList.add('hidden');
+            } else {
+                teamBtn.className = 'btn-pixel btn-emerald p-3 text-center';
+                soloBtn.className = 'btn-pixel bg-slate-200 text-[#1E1B4B] p-3 text-center';
+                teamBox.classList.remove('hidden');
+                soloBox.classList.add('hidden');
+                renderTeamNameInputs();
+            }
+        }
+
+        function renderTeamNameInputs() {
+            const count = Math.min(8, Math.max(2, parseInt(document.getElementById('team-count-input').value) || 2));
+            const container = document.getElementById('team-names-container');
+            container.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = `第 ${i + 1} 組`;
+                input.dataset.teamIndex = i;
+                input.className = 'border-2 border-[#1E1B4B] rounded-lg px-2 py-1 text-xs font-bold';
+                container.appendChild(input);
+            }
+        }
+
+        function startGame() {
+            ensureAudio();
+            if (gameMode === 'solo') {
+                const name = document.getElementById('solo-player-name').value.trim() || '學生';
+                teams = [{ name, score: 0 }];
+            } else {
+                const inputs = document.querySelectorAll('#team-names-container input');
+                teams = Array.from(inputs).map((el, i) => ({
+                    name: el.value.trim() || `第 ${i + 1} 組`,
+                    score: 0
+                }));
+            }
+            activeTeamIndex = 0;
+            currentQuestionIndex = 0;
+            clearFireworks();
+
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('flex');
+
+            loadQuestion();
+            renderScoreboard();
+        }
+
+        /* =========================================================
+         * 6. LUỒNG CÂU HỎI & BỘ ĐẾM THỜI GIAN
+         * ========================================================= */
+        function loadQuestion() {
+            answered = false;
+            clearFireworks();
+            const q = QUESTIONS[currentQuestionIndex];
+
+            document.getElementById('question-progress').textContent = `第 ${currentQuestionIndex + 1} / ${QUESTIONS.length} 題`;
+            document.getElementById('question-category').textContent = q.category;
+            document.getElementById('active-team-badge').textContent = `目前作答：${teams[activeTeamIndex].name}`;
+            document.getElementById('question-chinese').textContent = q.chinese;
+            document.getElementById('question-pinyin').textContent = q.pinyin;
+            document.getElementById('question-vietnamese').textContent = q.vietnamese;
+            document.getElementById('feedback-area').classList.add('hidden');
+            document.getElementById('feedback-cheer').classList.add('hidden');
+            document.getElementById('reveal-btn-wrap').classList.remove('hidden');
+
+            const optGrid = document.getElementById('options-grid');
+            optGrid.innerHTML = '';
+            const colorClasses = ['opt-a', 'opt-b', 'opt-c', 'opt-d'];
+            const labels = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `btn-pixel ${colorClasses[idx]} min-h-[110px] sm:min-h-[140px] p-3 flex flex-col items-center justify-center text-center`;
+                btn.dataset.optIndex = idx;
+                btn.onclick = () => selectAnswer(idx);
+
+                const labelSpan = document.createElement('span');
+                labelSpan.className = 'font-pixel text-xs opacity-80 mb-1';
+                labelSpan.textContent = labels[idx];
+
+                const zhSpan = document.createElement('span');
+                zhSpan.className = 'text-3xl sm:text-5xl font-black tracking-wide leading-none';
+                zhSpan.textContent = opt.zh;
+
+                const pySpan = document.createElement('span');
+                pySpan.className = `text-xs sm:text-sm font-bold mt-2 ${idx === 2 ? 'text-[#1E1B4B]/70' : 'text-white/75'}`;
+                pySpan.textContent = opt.py;
+
+                btn.appendChild(labelSpan);
+                btn.appendChild(zhSpan);
+                btn.appendChild(pySpan);
+                optGrid.appendChild(btn);
+            });
+
+            resetTimer();
+        }
+
+        function selectAnswer(selectedIdx) {
+            if (answered) return;
+            answered = true;
+            stopTimer();
+
+            const q = QUESTIONS[currentQuestionIndex];
+            const isCorrect = selectedIdx === q.answer;
+            highlightOptions(q.answer);
+
+            const statusEl = document.getElementById('feedback-status');
+            const cheerEl = document.getElementById('feedback-cheer');
+            if (isCorrect) {
+                playCorrectSound();
+                launchFireworkShow(2);
+                teams[activeTeamIndex].score += 10;
+                statusEl.textContent = '✔ 答對了！(+10 分) / Chính xác!';
+                statusEl.className = 'font-black text-sm sm:text-base text-emerald-400';
+                cheerEl.textContent = CHEER_CORRECT[Math.floor(Math.random() * CHEER_CORRECT.length)];
+                cheerEl.classList.remove('hidden');
+            } else {
+                playWrongSound();
+                statusEl.textContent = '✖ 答錯囉 / Chưa đúng rồi!';
+                statusEl.className = 'font-black text-sm sm:text-base text-rose-400';
+                cheerEl.textContent = CHEER_WRONG[Math.floor(Math.random() * CHEER_WRONG.length)];
+                cheerEl.classList.remove('hidden');
+            }
+
+            showFeedback(q);
+            renderScoreboard();
+        }
+
+        function revealAnswerOnly() {
+            if (answered) return;
+            answered = true;
+            stopTimer();
+            const q = QUESTIONS[currentQuestionIndex];
+            highlightOptions(q.answer);
+            const statusEl = document.getElementById('feedback-status');
+            statusEl.textContent = '👁 正確答案 / Đáp án đúng';
+            statusEl.className = 'font-black text-sm sm:text-base text-[#FACC15]';
+            document.getElementById('feedback-cheer').classList.add('hidden');
+            showFeedback(q);
+        }
+
+        function highlightOptions(correctIdx) {
+            const buttons = document.querySelectorAll('#options-grid button');
+            buttons.forEach((btn, idx) => {
+                if (idx === correctIdx) {
+                    btn.classList.add('opt-correct');
+                } else {
+                    btn.classList.add('opt-dim');
+                }
+            });
+        }
+
+        function showFeedback(q) {
+            document.getElementById('reveal-btn-wrap').classList.add('hidden');
+            document.getElementById('feedback-answer').textContent = `答案：${q.options[q.answer].zh} (${q.options[q.answer].py})`;
+            document.getElementById('feedback-explain-zh').textContent = q.explainZh;
+            document.getElementById('feedback-explain-vi').textContent = q.explainVi;
+            document.getElementById('feedback-area').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex + 1 < QUESTIONS.length) {
+                currentQuestionIndex++;
+                if (teams.length > 1) {
+                    activeTeamIndex = (activeTeamIndex + 1) % teams.length;
+                }
+                loadQuestion();
+                renderScoreboard();
+            } else {
+                endGame();
+            }
+        }
+
+        function startTimer() {
+            stopTimer();
+            timerInterval = setInterval(() => {
+                if (timerPaused) return;
+                timeLeft--;
+                updateTimerUI();
+                if (timeLeft <= 5 && timeLeft > 0) playTickSound();
+                if (timeLeft <= 0) {
+                    stopTimer();
+                    revealAnswerOnly();
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function resetTimer() {
+            timeLeft = parseInt(document.getElementById('timer-select').value) || 30;
+            timerPaused = false;
+            document.getElementById('pause-timer-btn').textContent = '⏸ 暫停';
+            updateTimerUI();
+            startTimer();
+        }
+
+        function togglePauseTimer() {
+            timerPaused = !timerPaused;
+            document.getElementById('pause-timer-btn').textContent = timerPaused ? '▶ 繼續' : '⏸ 暫停';
+        }
+
+        function updateTimerUI() {
+            const el = document.getElementById('timer-display');
+            el.textContent = timeLeft;
+            if (timeLeft <= 5) {
+                el.classList.add('text-rose-400', 'border-rose-400');
+                el.classList.remove('text-[#FACC15]', 'border-[#4CC9F0]');
+            } else {
+                el.classList.remove('text-rose-400', 'border-rose-400');
+                el.classList.add('text-[#FACC15]', 'border-[#4CC9F0]');
+            }
+        }
+
+        /* =========================================================
+         * 7. BẢNG ĐIỂM & CỘNG TRỪ ĐIỂM THỦ CÔNG
+         * ========================================================= */
+        function renderScoreboard() {
+            const container = document.getElementById('scoreboard-container');
+            container.innerHTML = '';
+            teams.forEach((team, idx) => {
+                const isActive = idx === activeTeamIndex;
+                const card = document.createElement('div');
+                card.className = `flex items-center gap-2 px-3 py-1.5 rounded-xl border-[3px] cursor-pointer transition ${
+                    isActive
+                        ? 'bg-[#FACC15] text-[#1E1B4B] border-[#FFFFFF]'
+                        : 'bg-[#1E1B4B] text-white border-[#4CC9F0]'
+                }`;
+                card.onclick = () => {
+                    activeTeamIndex = idx;
+                    document.getElementById('active-team-badge').textContent = `目前作答：${team.name}`;
+                    renderScoreboard();
+                };
+
+                card.innerHTML = `
+                    <span class="font-black text-xs sm:text-sm">${team.name}</span>
+                    <span class="font-pixel text-xs sm:text-sm px-1.5 py-0.5 rounded bg-black/20">${team.score}</span>
+                    <button onclick="event.stopPropagation(); adjustScore(${idx}, 10)" class="px-1.5 py-0.5 rounded bg-emerald-500 text-white text-xs font-black">+10</button>
+                    <button onclick="event.stopPropagation(); adjustScore(${idx}, -5)" class="px-1.5 py-0.5 rounded bg-rose-500 text-white text-xs font-black">-5</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function adjustScore(idx, delta) {
+            teams[idx].score += delta;
+            renderScoreboard();
+        }
+
+        /* =========================================================
+         * 8. KẾT THÚC & BẢNG XẾP HẠNG
+         * ========================================================= */
+        function endGame() {
+            stopTimer();
+            playVictoryFanfare();
+            launchFireworkShow(7);
+
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('flex');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const sorted = [...teams].sort((a, b) => b.score - a.score);
+            const list = document.getElementById('leaderboard-list');
+            list.innerHTML = '';
+            const medals = ['🥇', '🥈', '🥉'];
+
+            sorted.forEach((team, i) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-white border-[3px] border-[#1E1B4B] rounded-xl px-4 py-3 font-black';
+                row.innerHTML = `
+                    <span class="text-base sm:text-lg text-[#1E1B4B]">${medals[i] || (i + 1 + '.')} ${team.name}</span>
+                    <span class="font-pixel text-sm sm:text-base text-[#F72585]">${team.score} PT</span>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function restartGame() {
+            stopTimer();
+            clearFireworks();
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('flex');
+            document.getElementById('setup-screen').classList.remove('hidden');
+        }
+
+        function openRefModal() {
+            document.getElementById('ref-modal').classList.remove('hidden');
+        }
+
+        function closeRefModal() {
+            document.getElementById('ref-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
